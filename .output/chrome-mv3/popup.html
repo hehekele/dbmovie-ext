@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Douban Scraper</title>
+    <style>
+      body {
+        width: 350px;
+        padding: 15px;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      }
+      h2 {
+        margin-top: 0;
+        color: #007722;
+        font-size: 18px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .badge {
+        background: #eee;
+        padding: 2px 6px;
+        border-radius: 4px;
+        font-size: 12px;
+        color: #666;
+      }
+      .btn {
+        display: block;
+        width: 100%;
+        padding: 8px;
+        margin-bottom: 8px;
+        background-color: #007722;
+        color: white;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 14px;
+        transition: opacity 0.2s;
+      }
+      .btn:hover {
+        opacity: 0.9;
+      }
+      .btn:disabled {
+        background-color: #cccccc;
+        cursor: not-allowed;
+      }
+      .btn-danger {
+        background-color: #d9534f;
+      }
+      .btn-secondary {
+        background-color: #6c757d;
+      }
+      .btn-info {
+        background-color: #17a2b8;
+      }
+      
+      .panel {
+        background: #f9f9f9;
+        padding: 10px;
+        border-radius: 6px;
+        margin-bottom: 15px;
+        border: 1px solid #eee;
+      }
+      
+      label {
+        display: block;
+        margin-bottom: 5px;
+        font-size: 12px;
+        font-weight: bold;
+      }
+      
+      textarea {
+        width: 100%;
+        height: 60px;
+        padding: 5px;
+        box-sizing: border-box;
+        margin-bottom: 5px;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        font-family: monospace;
+        font-size: 12px;
+      }
+      
+      .status-box {
+        margin-top: 10px;
+        padding: 10px;
+        background-color: #e8f5e9;
+        border-radius: 4px;
+        font-size: 12px;
+        color: #2e7d32;
+        border: 1px solid #c8e6c9;
+      }
+      .status-box.error {
+        background-color: #ffebee;
+        color: #c62828;
+        border-color: #ffcdd2;
+      }
+      .status-box.warning {
+        background-color: #fff3e0;
+        color: #ef6c00;
+        border-color: #ffe0b2;
+      }
+
+      .progress-info {
+        display: flex;
+        justify-content: space-between;
+        font-size: 12px;
+        margin-bottom: 5px;
+        color: #555;
+      }
+    </style>
+    <script type="module" crossorigin src="/chunks/popup-Cu2PkCzs.js"></script>
+  </head>
+  <body>
+    <h2>
+      Douban Scraper 
+      <span id="versionBadge" class="badge">v1.2</span>
+    </h2>
+    
+    <!-- Batch Input Panel -->
+    <div class="panel" id="inputPanel">
+      <label for="movieIds">Batch Movie IDs:</label>
+      <textarea id="movieIds" placeholder="1292052, 1291546..."></textarea>
+      
+      <div style="margin-bottom: 8px; border-top: 1px dashed #ccc; padding-top: 8px;">
+         <label style="display:inline-block">Auto-Extract Target:</label>
+         <input type="number" id="targetCount" value="100" style="width: 60px; padding: 2px;" min="10" max="2000">
+         <button id="toggleAutoExtractBtn" class="btn btn-info" style="margin-bottom:0; font-size: 12px; padding: 5px;">Start Auto-Extract (Manual Scroll)</button>
+      </div>
+
+      <div style="display: flex; gap: 5px;">
+        <button id="addQueueBtn" class="btn btn-secondary" style="margin-bottom:0">Add</button>
+        <button id="extractPageBtn" class="btn btn-secondary" style="margin-bottom:0" title="Extract once">Extract Once</button>
+        <button id="clearQueueBtn" class="btn btn-danger" style="width: auto; margin-bottom:0">Clr</button>
+      </div>
+    </div>
+
+    <!-- Control Panel -->
+    <div class="controls">
+      <!-- Status -->
+      <div class="progress-info">
+        <span>Queue: <strong id="queueCount">0</strong></span>
+        <span>Processed: <strong id="processedCount">0</strong></span>
+      </div>
+      
+      <!-- Batch Config -->
+      <div style="margin-bottom: 8px; font-size: 12px; background: #eee; padding: 5px; border-radius: 4px;">
+         <label style="display:inline">Limit:</label> 
+         <input type="number" id="batchLimit" value="50" style="width: 40px" min="1">
+         <label style="display:inline; margin-left:5px">Delay:</label> 
+         <input type="number" id="minDelay" value="30" style="width: 35px" min="5">-
+         <input type="number" id="maxDelay" value="60" style="width: 35px" min="10">s
+      </div>
+
+      <!-- Task Controls -->
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-bottom: 10px;">
+        <button id="startBatchBtn" class="btn btn-primary" style="margin-bottom:0">Start</button>
+        <button id="pauseBtn" class="btn btn-secondary" style="margin-bottom:0">Pause</button>
+        <button id="resumeBtn" class="btn btn-warning" style="margin-bottom:0; display:none;">Resume</button>
+        <button id="stopBtn" class="btn btn-danger" style="margin-bottom:0">Stop</button>
+      </div>
+      
+      <!-- Data Management -->
+      <div style="border-top: 1px solid #ccc; padding-top: 10px;">
+        <label style="font-size: 12px; font-weight: bold;">Data Management</label>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-top: 5px;">
+            <button id="exportMoviesBtn" class="btn btn-outline" style="font-size: 11px; margin-bottom:0">Export Movies</button>
+            <button id="exportCommentsBtn" class="btn btn-outline" style="font-size: 11px; margin-bottom:0">Export Comments</button>
+            <button id="downloadBtn" class="btn btn-outline" style="grid-column: span 2; font-size: 11px; margin-bottom:0">Backup Full Data</button>
+            <button id="resetAllBtn" class="btn btn-danger-outline" style="grid-column: span 2; font-size: 11px; margin-top: 5px;">Clear All Data</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="status" class="status-box">Idle. Ready to add tasks.</div>
+
+  </body>
+</html>

@@ -1,0 +1,22 @@
+{
+  "name": "douban-scraper-wxt",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "wxt",
+    "dev:firefox": "wxt -b firefox",
+    "build": "wxt build",
+    "build:firefox": "wxt build -b firefox",
+    "zip": "wxt zip",
+    "zip:firefox": "wxt zip -b firefox",
+    "compile": "tsc --noEmit",
+    "postinstall": "wxt prepare"
+  },
+  "dependencies": {
+    "wxt": "^0.19.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.0.0"
+  }
+}

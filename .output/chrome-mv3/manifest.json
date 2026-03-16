@@ -1,0 +1,39 @@
+{
+  "manifest_version": 3,
+  "name": "Douban Movie Scraper",
+  "description": "A frontend scraper for Douban movies to collect data for graduation thesis.",
+  "version": "1.1.0",
+  "permissions": [
+    "storage",
+    "downloads",
+    "unlimitedStorage",
+    "notifications",
+    "activeTab",
+    "scripting",
+    "tabs"
+  ],
+  "host_permissions": [
+    "*://movie.douban.com/*",
+    "*://www.douban.com/*",
+    "http://localhost/*"
+  ],
+  "action": {
+    "default_title": "Douban Scraper",
+    "default_popup": "popup.html"
+  },
+  "commands": {
+    "wxt:reload-extension": {
+      "description": "Reload the extension during development",
+      "suggested_key": {
+        "default": "Alt+R"
+      }
+    }
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval' http://localhost:3000; object-src 'self';",
+    "sandbox": "script-src 'self' 'unsafe-inline' 'unsafe-eval' http://localhost:3000; sandbox allow-scripts allow-forms allow-popups allow-modals; child-src 'self';"
+  }
+}

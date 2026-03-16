@@ -1,0 +1,27 @@
+{
+  "manifest_version": 3,
+  "name": "Douban Movie Scraper",
+  "version": "1.0",
+  "description": "A frontend scraper for Douban movies to collect data for graduation thesis.",
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "storage",
+    "downloads",
+    "unlimitedStorage",
+    "notifications"
+  ],
+  "action": {
+    "default_popup": "popup.html"
+  },
+  "content_scripts": [
+    {
+      "matches": ["*://movie.douban.com/subject/*"],
+      "js": ["content.js"],
+      "run_at": "document_end"
+    }
+  ],
+  "background": {
+    "service_worker": "background.js"
+  }
+}

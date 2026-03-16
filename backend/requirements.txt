@@ -1,0 +1,8 @@
+fastapi
+uvicorn
+chromadb
+pandas
+python-multipart
+beautifulsoup4
+requests
+pytest
